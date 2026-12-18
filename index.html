@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KD Music</title>
+<meta name="description" content="Open this KD Music share link in YouTube Music.">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #eef2ff; background: radial-gradient(1200px 600px at 50% -10%, #4338ca 0%, #1e1b4b 55%, #0f0e2a 100%); }
+  main { width: 100%; max-width: 420px; text-align: center; background: rgba(30, 27, 75, 0.72); border: 1px solid rgba(129, 140, 248, 0.35); border-radius: 20px; padding: 40px 28px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+  .logo { width: 72px; height: 72px; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; font-size: 34px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #4338ca); box-shadow: 0 10px 28px rgba(99, 102, 241, 0.5); }
+  h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: 0.2px; }
+  p { margin: 0 0 26px; color: #c7d2fe; line-height: 1.5; }
+  a.button { display: inline-block; padding: 14px 28px; border-radius: 999px; background: #6366f1; color: #fff; font-weight: 600; text-decoration: none; }
+  a.button:hover, a.button:focus { background: #818cf8; }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo" aria-hidden="true">&#9835;</div>
+  <h1>KD Music</h1>
+  <p id="status">Opening your music&hellip;</p>
+  <a class="button" id="open" href="https://music.youtube.com/">Open in YouTube Music</a>
+</main>
+<script>
+(function () {
+  var routes = {
+    song: function (id) { return "https://music.youtube.com/watch?v=" + encodeURIComponent(id); },
+    playlist: function (id) { return "https://music.youtube.com/playlist?list=" + encodeURIComponent(id); },
+    channel: function (id) { return "https://music.youtube.com/channel/" + encodeURIComponent(id); },
+    album: function (id) { return "https://music.youtube.com/browse/" + encodeURIComponent(id); }
+  };
+  var target = null;
+  var segments = window.location.pathname.split("/").filter(Boolean).map(function (s) {
+    try { return decodeURIComponent(s); } catch (e) { return s; }
+  });
+  for (var i = 0; i < segments.length - 1; i++) {
+    if (Object.prototype.hasOwnProperty.call(routes, segments[i])) {
+      target = routes[segments[i]](segments[i + 1]);
+      break;
+    }
+  }
+  if (!target) {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get("v")) target = routes.song(params.get("v"));
+    else if (params.get("list")) target = routes.playlist(params.get("list"));
+    else if (params.get("channel")) target = routes.channel(params.get("channel"));
+    else if (params.get("album")) target = routes.album(params.get("album"));
+  }
+  var button = document.getElementById("open");
+  var status = document.getElementById("status");
+  if (target) {
+    button.href = target;
+    status.textContent = "Redirecting you to YouTube Music. If nothing happens, tap the button below.";
+    window.setTimeout(function () { window.location.replace(target); }, 400);
+  } else {
+    status.textContent = "This share link does not contain a song, playlist, channel, or album.";
+  }
+})();
+</script>
+</body>
+</html>
